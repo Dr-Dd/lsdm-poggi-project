@@ -1,0 +1,25 @@
+* LSDM Project Requirements and Templates
+** Part 1
+*** R1
+IMDBs dump not a good candidate, large heterogeneous data. Need multiple of them. Maybe multiple movie dumps? (e.g. Letterboxd + Imdb whatev)
+*** R2
+Distribution should be implemented. Consider an implementation using Docker, maybe a big compose with networking mirroring real life problems and usage caps mimicking AWS VPSs (small ones would prove the quality of our solution). Cost comparison useless (we are talking about compute, not economics). VS a big single machine (our single one). Benchmarking to compare probably.
+*** R3
+Choose the following categories with a cool software solution:
+- Distributed Data Storage:
+- Batch Processing:
+- NoSQL Data Management:
+- Large-Scale Analytical Data Management:
+- Data Ingestion:
+
+*NOTE: ONLY TWO (2) OR MORE OF THESE CATEGORIES NEED TO BE INCLUDED, NOT NECESSARILY ALL OF THEM, WE AREN'T NETFLIX*
+*** R4
+Just a reiteration of befor
+*** R5
+Just a reiteration of before: benchmarking for comparisons needed.
+*** R6
+Docker is compulsory. Maybe solutions exist for simulators of cloud providers? I think cloud itself is not particularly useful (only a way to get vendor locked-in knowledge, to me next to useless)
+*** R7
+Just how to present the proposal
+*** R8
+AI OK
