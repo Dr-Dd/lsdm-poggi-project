@@ -1,5 +1,5 @@
 * LSDM Project Requirements and Templates
-** Part 1
+** Requirements
 *** R1
 IMDBs dump not a good candidate, large heterogeneous data. Need multiple of them. Maybe multiple movie dumps? (e.g. Letterboxd + Imdb whatev)
 *** R2
@@ -23,3 +23,33 @@ Docker is compulsory. Maybe solutions exist for simulators of cloud providers? I
 Just how to present the proposal
 *** R8
 AI OK
+** Template Discussion
+*** Topics and technologies to gel together
+Dockerizable software:
+- Apache Hadoop
+  + STORAGE HDFS
+  + COMPUTE MapReduce
+- Apache Spark
+  + COMPUTE
+- Apache HBase
+  + SERVING
+- Apache Cassandra
+  + SERVING
+- MongoDB
+  + SERVING
+- Apache Kafka
+  + TRANSPORT
+
+Features to implement
+- Apache Parquet
+  + FORMAT
+- Apache Iceberg
+  + FORMAT
+
+Cloud examples
+- Google Bigtable
+  + SERVING
+- Amazon DynamoDB
+  + SERVING
+- Amazon S3
+  + STORAGE
