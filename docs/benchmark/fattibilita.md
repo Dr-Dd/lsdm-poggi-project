@@ -1,30 +1,46 @@
 # La proposta è fattibile?
 
-Valutazione del 28 dicembre 2026.
+Valutazione del 28 dicembre 2026, aggiornata il 29 con le prove alla corrente.
 
 ## Risposta breve
-**Sì, con una correzione.** Dati, architettura, catalogo e i tre job funzionano. Il punto debole è dimostrare che la distribuzione serve per rispettare un tempo massimo: con i limiti scritti nella proposta, sul portatile a batteria il cluster non è risultato più veloce di un nodo singolo. Il requisito di disponibilità invece regge già.
+**Sì, con una correzione ai limiti di CPU.** Dati, architettura, catalogo e i tre job funzionano. Alla corrente il cluster è sempre più veloce di un nodo con le risorse di un worker, ma il margine dipende dai limiti: solo 1,2 volte con le 2 CPU della proposta, quasi 1,9 volte con 0,5 CPU.
 
-Prima dell'invio conviene cambiare i limiti di CPU. Il tempo massimo va fissato solo dopo una prova con il portatile collegato alla corrente.
+Con 0,5 CPU un tempo massimo di circa 70 minuti sul dataset completo starebbe tra il cluster (stima 50) e il nodo singolo (stima 93). Va confermato con una prova più grande.
 
-## Cosa ho misurato
-Un prototipo minimo dei tre job (`prova-pilota.py`) su tutte le mani di Absolute Poker: 1.276 file, 0,97 GB, 6,8 milioni di posti. È un ventinovesimo del dataset completo.
+## Cosa è stato misurato
+Un prototipo minimo dei tre job (`prova-pilota.py`) su tutte le mani di Absolute Poker: 1.276 file, 0,97 GB, 6,8 milioni di posti. È un ventinovesimo del dataset completo. I file sono già accorpati in 9.
 
-Secondi per job, con i file già accorpati:
+- **Nodo singolo A:** le risorse di un worker.
+- **Nodo singolo B:** le risorse dei tre worker insieme.
 
-| Configurazione | Caricamento | Sessioni | Collusione | Totale |
-|---|---|---|---|---|
-| Nodo singolo, 2 CPU (baseline A della proposta) | 77 | 29 | 34 | 139 |
-| Cluster 3 x 2 CPU (proposta) | 73 | 87 | 44 | 204 |
-| Nodo singolo, 1 CPU | 86 | 35 | 35 | 156 |
-| Cluster 3 x 1 CPU | 72 | 32 | 34 | 138 |
-| Nodo singolo, 0,5 CPU | 205 | 80 | 86 | 371 |
-| Cluster 3 x 0,5 CPU | 124 | 47 | 49 | 220 |
+Secondi, media di due ripetizioni del 29 dicembre:
 
-**Quanto fidarsi.** Poco sui valori assoluti: una sola ripetizione, portatile a batteria con la CPU tra il 46% e l'81% della frequenza nominale, WSL con 6 GB, executor da 640 MB invece di 2 GB, altri programmi aperti. Gli 87 secondi delle sessioni sono probabilmente un'oscillazione: la stessa prova con i file non accorpati ne aveva richiesti 32. Le conclusioni qui sotto si basano sulle differenze grandi.
+| CPU per worker | Configurazione | CPU totali | Caricamento | Sessioni | Collusione | Totale | A batteria | Stima sul completo |
+|---|---|---|---|---|---|---|---|---|
+| 2 | Nodo singolo A | 2 | 33 | 13 | 16 | 62 | 139 | 30 min |
+| 2 | **Cluster, 3 worker** | 6 | 27 | 12 | 12 | 51 | 204 | 24 min |
+| 2 | Nodo singolo B | 6 | 22 | 8 | 9 | 39 | - | 19 min |
+| 1 | Nodo singolo A | 1 | 53 | 20 | 22 | 94 | 156 | 45 min |
+| 1 | **Cluster, 3 worker** | 3 | 34 | 16 | 14 | 64 | 138 | 31 min |
+| 1 | Nodo singolo B | 3 | 24 | 10 | 12 | 46 | - | 22 min |
+| 0,5 | Nodo singolo A | 0,5 | 107 | 41 | 46 | 193 | 371 | 93 min |
+| 0,5 | **Cluster, 3 worker** | 1,5 | 57 | 23 | 23 | 104 | 220 | 50 min |
+| 0,5 | Nodo singolo B | 1,5 | 45 | 19 | 21 | 85 | - | 41 min |
 
-## Perché il cluster non va più veloce
-Tutti i worker sono sullo stesso processore. Il lavoro totale della prima fase del caricamento, sommando i task, passa da 56 s con 1 core a 123 s con 3 e 248 s con 6 thread: aggiungere core rallenta gli altri. Il portatile ha 4 core fisici, e a batteria anche un limite di potenza.
+I tempi di ogni ripetizione sono in `prove-2026-12-29.csv`.
+
+**Condizioni.** Portatile alla corrente in modalità "prestazioni migliori", CPU in media tra il 123% e il 140% della frequenza nominale, WSL con 20 GB, memorie della proposta, configurazioni alternate. Le due ripetizioni differiscono al massimo del 10%, e di meno dell'1% con 0,5 CPU. Il numero di righe è uguale in tutte le prove.
+
+**La colonna "A batteria"** riporta la prova singola del 28 dicembre, con CPU tra il 46% e l'81% e memorie ridotte. Il suo risultato peggiore, il cluster a 204 secondi, veniva da quelle condizioni e non si è ripetuto.
+
+**La stima sul completo** moltiplica per 29 il totale dei job. È grezza: non considera che con più dati la memoria può riempirsi e i job rallentare.
+
+**Modalità energia.** In "massima efficienza energetica" la CPU resta al 40% anche alla corrente. Prima di ogni misura va impostata "prestazioni migliori".
+
+## Perché il vantaggio dipende dai limiti
+Tutti i worker sono sullo stesso processore, che ha 4 core fisici. Tre worker da 2 CPU ne chiedono 6: si contendono i core e rendono poco più di un nodo da 2. Sotto la capacità della macchina, invece, ogni worker ha davvero la sua quota.
+
+**Il nodo singolo B resta più veloce del cluster**, di 1,2-1,4 volte, in tutte e tre le prove. A parità di risorse, distribuire costa: rete, repliche, coordinamento. Il vantaggio su A viene quindi dalle risorse che si aggiungono con altri nodi. Ciò che B non può dare è la disponibilità se la macchina si ferma.
 
 Non è un errore del progetto. È noto che un sistema distribuito può perdere contro una macchina sola ben usata: è la tesi dell'articolo [*Scalability! But at what COST?*](https://www.usenix.org/node/189909) (McSherry, Isard, Murray, 2015), utile da citare. Anche i requisiti del corso dicono che con Docker si mostra il beneficio tra nodi **con risorse limitate**, non l'impossibilità su una macchina potente.
 
@@ -34,20 +50,20 @@ Non è un errore del progetto. È noto che un sistema distribuito può perdere c
 | Dataset | Fatto | Scaricato ed estratto, CRC corretti. Il ridotto ha 6.820.540 mani: la stima della proposta (6,8 milioni) è giusta |
 | HDFS, Spark, Iceberg, catalogo | Funziona | 3 DataNode, 3 worker, replica 2, commit e lettura di versioni precedenti provati |
 | I tre job | Fattibili | Il prototipo li esegue tutti e dà gli stessi risultati in ogni configurazione |
-| Memoria: 4 GB per worker | Sufficiente | Uso massimo osservato: circa 1,3 GB per worker, 3,4 GB nel nodo singolo |
+| Memoria: 4 GB per worker | Sufficiente | Nessun errore di memoria con i limiti della proposta; sul completo è da verificare |
 | Disponibilità | Regge | Un worker spento durante le sessioni: pipeline conclusa, stesso numero di righe in ogni tabella, 212 s contro 138 |
-| Tempo massimo di 45 minuti | Non dimostrato | In proporzione 65-75 minuti sul completo, sia per il cluster sia per il nodo singolo |
+| Tempo massimo di 45 minuti | Da cambiare | Con 2 CPU lo rispetterebbe anche il nodo singolo A (stima 30 minuti), con 0,5 CPU nemmeno il cluster (stima 50) |
 | Spazio su disco | Stretto | Vedi sotto |
-| Confronto con baseline B (12 GB) | Non ancora provabile | Serve alzare la memoria di WSL |
+| Confronto con baseline B (12 GB) | Funziona | Provato con WSL a 20 GB |
 
-La proporzione è una stima grezza: moltiplica per 29 tempi che contengono anche l'avvio dei job, e non conta gli effetti della memoria piena.
+La prova di disponibilità è del 28 dicembre, a batteria e con 1 CPU per worker.
 
 ## Rischi e rimedi
 
-**1. Il tempo non distingue il cluster dal nodo singolo (alto).**
-- Limitare i nodi sotto la capacità della macchina. Con mezzo core per worker il totale resta a 1,5 core e i worker si disturbano meno: nella prova il cluster è stato 1,7 volte più veloce (220 s contro 371). In proporzione, sul completo sono circa 1 ora e 45 contro 3 ore: un tempo massimo in mezzo li distingue.
-- Misurare sempre con il portatile alla corrente e nient'altro aperto, con tre ripetizioni.
-- Fissare il tempo massimo dopo la prova e prima degli esperimenti finali, come già dice la proposta.
+**1. Con i limiti attuali il tempo distingue poco il cluster dal nodo singolo (medio).**
+- Limitare i nodi sotto la capacità della macchina: con 0,5 CPU per worker il cluster è 1,9 volte più veloce del nodo singolo A (104 s contro 193).
+- Misurare sempre alla corrente, in modalità "prestazioni migliori" e con poco altro aperto, con tre ripetizioni.
+- Fissare il tempo massimo dopo una prova sul dataset ridotto e prima degli esperimenti finali, come già dice la proposta.
 - Riserva: quattro macchine in affitto. Un server Hetzner CCX23 (4 vCPU, 16 GB) costa circa 0,14 euro l'ora secondo [una guida del 2026](https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/): per quattro macchine e 30-40 ore sono 17-22 euro. Il prezzo è cambiato più volte nel 2026 e va ricontrollato.
 
 **2. I dati elaborati sono piccoli (medio).** I 6,8 milioni di posti occupano 50 MB in Parquet: `seats` completa starebbe in circa 1,5 GB. All'esame può arrivare la domanda "è davvero Big Data?". La risposta sta in ciò che i job generano: circa 194 milioni di posti e 500 milioni di righe di coppie. La frase della proposta sulla memoria vale per i dati grezzi, non per le tabelle.
@@ -64,13 +80,13 @@ La proporzione è una stima grezza: moltiplica per 29 tempi che contengono anche
 
 ## Cosa cambierei nella proposta prima di inviarla
 1. **Limiti di CPU:** worker da 0,5 CPU invece di 2, coordinatore da 1, baseline A da 0,5 e baseline B da 1,5. La memoria resta com'è. Motivo da scrivere: i limiti restano sotto i 4 core fisici, così ogni nodo ha davvero la sua quota.
-2. **Tempo massimo:** togliere "45 minuti" e scrivere che il valore sarà fissato dopo la prova pilota, tra il tempo del cluster e quello di un nodo singolo. Se si preferisce lasciare un numero, con mezzo core per worker quello coerente con la prova è circa 2 ore.
+2. **Tempo massimo:** togliere "45 minuti" e scrivere che il valore sarà fissato dopo la prova pilota, tra il tempo del cluster e quello di un nodo singolo. Se si preferisce lasciare un numero, con mezzo core per worker quello coerente con le prove è circa 70 minuti.
 3. **File grezzi:** dire che vengono accorpati prima di HDFS, invece che dal job di caricamento.
 4. **iPoker:** una riga sul tavolo mancante, che rafforza la parte sulla "variety".
 
-**Costo di questa scelta.** Gli esperimenti diventano lunghi: al completo circa 1 ora e 45 per il cluster e 3 ore per il nodo singolo, per tre ripetizioni. Sono circa 15 ore solo per queste due configurazioni, da far girare di notte. Un parser più veloce le riduce.
+**Costo di questa scelta.** Gli esperimenti durano di più: al completo circa 50 minuti per il cluster e un'ora e mezza per il nodo singolo A. Con tre ripetizioni sono circa 7 ore, da far girare di notte.
 
 ## Prossimi passi
-1. Alzare la memoria di WSL a 20 GB e ripetere la prova alla corrente.
-2. Decidere le correzioni alla proposta con Leonardo e inviarla.
-3. Scrivere il job di caricamento con il nuovo parser.
+1. Decidere le correzioni alla proposta con Leonardo e inviarla.
+2. Scrivere il job di caricamento con il nuovo parser.
+3. Ripetere la prova sul dataset ridotto (5,2 GB) per confermare la stima sul completo.

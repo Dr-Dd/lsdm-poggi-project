@@ -4,7 +4,7 @@
 |---|---|
 | [dominio/](dominio/) | [dominio.md](dominio/dominio.md): il poker, le frodi e come si riconoscono nei dati. [dataset.md](dominio/dataset.md): cosa contengono i file, misurato sui dati |
 | [scelte/](scelte/) | [scelte.md](scelte/scelte.md): ogni scelta con il suo motivo e le alternative scartate. [catalogo.md](scelte/catalogo.md): come si usa il catalogo Iceberg |
-| [benchmark/](benchmark/) | [fattibilita.md](benchmark/fattibilita.md): prove preliminari, rischi e correzioni alla proposta. [prova-pilota.py](benchmark/prova-pilota.py): il prototipo usato per le misure |
+| [benchmark/](benchmark/) | [fattibilita.md](benchmark/fattibilita.md): prove preliminari, rischi e correzioni alla proposta. [prove-2026-12-29.csv](benchmark/prove-2026-12-29.csv): i tempi di ogni ripetizione. [prova-pilota.py](benchmark/prova-pilota.py): il prototipo usato per le misure |
 
 Requisiti del corso, specifiche, appunti e foto della lavagna sono in questa cartella.
 
