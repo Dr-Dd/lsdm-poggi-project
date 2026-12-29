@@ -1,0 +1,25 @@
+# Added to compose.yaml when the stored data goes to a folder outside Docker.
+# scripts/use_storage.py turns it on and sets STORAGE_DIR.
+#
+# Only the large data moves: HDFS blocks and the lakes of the baselines. The
+# NameNode, the catalog and Spark's temporary files are small or need a Linux
+# file system, so they stay in Docker volumes. Their names differ from the
+# internal ones, because the project name comes from the folder.
+x-worker: &worker
+  environment:
+    DATANODE_DIR_PERM: "777" # Windows folders cannot be restricted from a container
+
+services:
+  worker-1:
+    <<: *worker
+    volumes: ["${STORAGE_DIR:?run scripts/use_storage.py}/datanode-1:/hdfs/data"]
+  worker-2:
+    <<: *worker
+    volumes: ["${STORAGE_DIR}/datanode-2:/hdfs/data"]
+  worker-3:
+    <<: *worker
+    volumes: ["${STORAGE_DIR}/datanode-3:/hdfs/data"]
+  baseline-a:
+    volumes: ["${STORAGE_DIR}/baseline-a:/lake"]
+  baseline-b:
+    volumes: ["${STORAGE_DIR}/baseline-b:/lake"]

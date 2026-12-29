@@ -5,6 +5,9 @@
   <property><name>dfs.replication</name><value>2</value></property>
   <property><name>dfs.namenode.name.dir</name><value>file:///hdfs/name</value></property>
   <property><name>dfs.datanode.data.dir</name><value>file:///hdfs/data</value></property>
+  <!-- The DataNode sets this mode on its folder. On a Windows folder it cannot
+       change it, so compose.external.yaml passes the mode the folder already has. -->
+  <property><name>dfs.datanode.data.dir.perm</name><value>${env.DATANODE_DIR_PERM:-700}</value></property>
   <property><name>dfs.namenode.rpc-bind-host</name><value>0.0.0.0</value></property>
   <property><name>dfs.namenode.http-address</name><value>0.0.0.0:9870</value></property>
   <property><name>dfs.namenode.datanode.registration.ip-hostname-check</name><value>false</value></property>

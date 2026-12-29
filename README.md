@@ -95,6 +95,20 @@ python scripts/pack_raw.py ../data/handhq ../data/packed
 
 Docker mounts the folder in `DATA_DIR`, `../data` by default, on `/data`.
 
+## Where the data is
+
+Two independent choices, both internal by default: the folder the hands are read from, and the place where HDFS and the baselines store their data. Stop the cluster before changing them.
+
+```
+python scripts/use_storage.py --data D:/poker-fraud-lake/data
+python scripts/use_storage.py --storage D:/poker-fraud-lake/storage
+python scripts/use_storage.py --data internal --storage internal
+```
+
+Without options, the script shows the current choice and checks that Docker sees the folders. Run it after connecting a drive: Docker shows an empty folder, with no error, if the drive was connected after Docker started.
+
+Each storage folder is a separate lake with its own catalog. Storage on a Windows folder is slower than Docker volumes, so never compare times measured in different places.
+
 ## Folders
 
 - `docker/`: image of the nodes, HDFS and Spark settings
