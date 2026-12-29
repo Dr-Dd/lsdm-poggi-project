@@ -1,11 +1,11 @@
 # La proposta è fattibile?
 
-Valutazione del 28 dicembre 2026, aggiornata il 29 con le prove alla corrente.
+Valutazione del 28 dicembre 2026, aggiornata il 29 con le prove alla corrente e quella sul dataset ridotto.
 
 ## Risposta breve
-**Sì, con una correzione ai limiti di CPU.** Dati, architettura, catalogo e i tre job funzionano. Alla corrente il cluster è sempre più veloce di un nodo con le risorse di un worker, ma il margine dipende dai limiti: solo 1,2 volte con le 2 CPU della proposta, quasi 1,9 volte con 0,5 CPU.
+**Sì, con una correzione ai limiti di CPU.** Dati, architettura, catalogo e i tre job funzionano. Alla corrente il cluster è sempre più veloce di un nodo con le risorse di un worker, ma il margine dipende dai limiti: solo 1,2 volte con le 2 CPU della proposta, 1,9 volte con 0,5 CPU, che salgono a 2,2 sul dataset ridotto.
 
-Con 0,5 CPU un tempo massimo di circa 70 minuti sul dataset completo starebbe tra il cluster (stima 50) e il nodo singolo (stima 93). Va confermato con una prova più grande.
+Con 0,5 CPU la prova da 5,2 GB stima per il dataset completo 33-36 minuti sul cluster e 76-78 sul nodo singolo A. Un tempo massimo di 70 minuti li distingue ancora, ma è vicino al nodo A: **55 minuti** sta a metà e lascia margine a entrambi.
 
 ## Cosa è stato misurato
 Un prototipo minimo dei tre job (`prova-pilota.py`) su tutte le mani di Absolute Poker: 1.276 file, 0,97 GB, 6,8 milioni di posti. È un ventinovesimo del dataset completo. I file sono già accorpati in 9.
@@ -28,6 +28,19 @@ Secondi, media di due ripetizioni del 29 dicembre:
 | 0,5 | Nodo singolo B | 1,5 | 45 | 19 | 21 | 85 | - | 41 min |
 
 I tempi di ogni ripetizione sono in `prove-2026-12-29.csv`.
+
+### Prova sul dataset ridotto (5,2 GB, 0,5 CPU per worker)
+Tutte le mani 100NL dei sei siti. I conteggi sono esatti: 6.820.540 mani, 36.730.200 posti, 95.216.555 righe di coppie.
+
+| Configurazione | Ripetizioni | Caricamento | Sessioni | Collusione | Totale | Stima sul completo |
+|---|---|---|---|---|---|---|
+| Nodo singolo A | 2 | 477 | 144 | 262 | 883 s | 76-78 min |
+| **Cluster, 3 worker** | 2 | 223 | 75 | 107 | 406 s | 33-36 min |
+| Nodo singolo B | 1 | 203 | 62 | 111 | 376 s | 32-33 min |
+
+- Con 5,4 volte i dati il cluster impiega 3,9 volte il tempo: i costi fissi pesano meno. Per questo le stime scendono rispetto alla tabella sopra, che parte da 1 GB.
+- Il vantaggio sul nodo A cresce da 1,9 a 2,2 volte, e la distanza dal nodo B scende all'8%.
+- Il valore più alto della stima è proporzionale ai dati, il più basso toglie i costi fissi. Resta una stima: il completo è 5,3 volte più grande.
 
 **Condizioni.** Portatile alla corrente in modalità "prestazioni migliori", CPU in media tra il 123% e il 140% della frequenza nominale, WSL con 20 GB, memorie della proposta, configurazioni alternate. Le due ripetizioni differiscono al massimo del 10%, e di meno dell'1% con 0,5 CPU. Il numero di righe è uguale in tutte le prove.
 
@@ -52,7 +65,7 @@ Non è un errore del progetto. È noto che un sistema distribuito può perdere c
 | I tre job | Fattibili | Il prototipo li esegue tutti e dà gli stessi risultati in ogni configurazione |
 | Memoria: 4 GB per worker | Sufficiente | Nessun errore di memoria con i limiti della proposta; sul completo è da verificare |
 | Disponibilità | Regge | Un worker spento durante le sessioni: pipeline conclusa, stesso numero di righe in ogni tabella, 212 s contro 138 |
-| Tempo massimo di 45 minuti | Da cambiare | Con 2 CPU lo rispetterebbe anche il nodo singolo A (stima 30 minuti), con 0,5 CPU nemmeno il cluster (stima 50) |
+| Tempo massimo di 45 minuti | Da cambiare | Con 2 CPU lo rispetterebbe anche il nodo singolo A (stima 30 minuti). Con 0,5 CPU distinguerebbe i due, ma 55 lascia più margine |
 | Spazio su disco | Stretto | Vedi sotto |
 | Confronto con baseline B (12 GB) | Funziona | Provato con WSL a 20 GB |
 
@@ -63,7 +76,7 @@ La prova di disponibilità è del 28 dicembre, a batteria e con 1 CPU per worker
 **1. Con i limiti attuali il tempo distingue poco il cluster dal nodo singolo (medio).**
 - Limitare i nodi sotto la capacità della macchina: con 0,5 CPU per worker il cluster è 1,9 volte più veloce del nodo singolo A (104 s contro 193).
 - Misurare sempre alla corrente, in modalità "prestazioni migliori" e con poco altro aperto, con tre ripetizioni.
-- Fissare il tempo massimo dopo una prova sul dataset ridotto e prima degli esperimenti finali, come già dice la proposta.
+- Fissare il tempo massimo prima degli esperimenti finali, come già dice la proposta.
 - Riserva: quattro macchine in affitto. Un server Hetzner CCX23 (4 vCPU, 16 GB) costa circa 0,14 euro l'ora secondo [una guida del 2026](https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/): per quattro macchine e 30-40 ore sono 17-22 euro. Il prezzo è cambiato più volte nel 2026 e va ricontrollato.
 
 **2. I dati elaborati sono piccoli (medio).** I 6,8 milioni di posti occupano 50 MB in Parquet: `seats` completa starebbe in circa 1,5 GB. All'esame può arrivare la domanda "è davvero Big Data?". La risposta sta in ciò che i job generano: circa 194 milioni di posti e 500 milioni di righe di coppie. La frase della proposta sulla memoria vale per i dati grezzi, non per le tabelle.
@@ -74,19 +87,19 @@ La prova di disponibilità è del 28 dicembre, a batteria e con 1 CPU per worker
 
 **5. iPoker (medio).** Niente tavolo né stack e orari poco affidabili, sul 22% delle mani. I bot si valutano lì senza il numero di tavoli, oppure iPoker si esclude da quell'analisi. Va scritto nel report.
 
-**6. Spazio su disco (medio).** Liberi 96 GB. Servono circa 56 GB per i dati grezzi in doppia copia, più 28 GB dei file estratti e altri 28 di quelli accorpati. Rimedio: dopo l'accorpamento cancellare i file estratti, e dopo il caricamento su HDFS quelli accorpati. Si possono sempre riscaricare. Il disco virtuale di Docker cresce e non si restringe da solo.
+**6. Spazio su disco (alto).** Sul disco interno il dataset completo non entra. Misure e alternative in [archiviazione.md](archiviazione.md).
 
 **7. Risultati non verificabili (medio).** Senza etichette non si sa se le classifiche hanno senso. Le frodi artificiali andrebbero promosse da extra a parte del progetto, almeno in forma semplice.
 
 ## Cosa cambierei nella proposta prima di inviarla
 1. **Limiti di CPU:** worker da 0,5 CPU invece di 2, coordinatore da 1, baseline A da 0,5 e baseline B da 1,5. La memoria resta com'è. Motivo da scrivere: i limiti restano sotto i 4 core fisici, così ogni nodo ha davvero la sua quota.
-2. **Tempo massimo:** togliere "45 minuti" e scrivere che il valore sarà fissato dopo la prova pilota, tra il tempo del cluster e quello di un nodo singolo. Se si preferisce lasciare un numero, con mezzo core per worker quello coerente con le prove è circa 70 minuti.
+2. **Tempo massimo:** togliere "45 minuti" e scrivere che il valore sarà fissato dopo la prova pilota, tra il tempo del cluster e quello di un nodo singolo. Se si preferisce lasciare un numero, con mezzo core per worker quello coerente con le prove è 55 minuti.
 3. **File grezzi:** dire che vengono accorpati prima di HDFS, invece che dal job di caricamento.
 4. **iPoker:** una riga sul tavolo mancante, che rafforza la parte sulla "variety".
 
-**Costo di questa scelta.** Gli esperimenti durano di più: al completo circa 50 minuti per il cluster e un'ora e mezza per il nodo singolo A. Con tre ripetizioni sono circa 7 ore, da far girare di notte.
+**Costo di questa scelta.** Gli esperimenti durano di più: al completo circa 35 minuti per il cluster e un'ora e un quarto per il nodo singolo A. Con tre ripetizioni sono circa 6 ore, da far girare di notte.
 
 ## Prossimi passi
 1. Decidere le correzioni alla proposta con Leonardo e inviarla.
 2. Scrivere il job di caricamento con il nuovo parser.
-3. Ripetere la prova sul dataset ridotto (5,2 GB) per confermare la stima sul completo.
+3. Trovare spazio per il dataset completo (vedi `archiviazione.md`).

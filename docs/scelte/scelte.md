@@ -44,7 +44,11 @@ Ogni voce: cosa abbiamo scelto, perché, cosa abbiamo scartato.
 
 **File grezzi accorpati prima di HDFS.** 1.276 file piccoli hanno richiesto 155 secondi, gli stessi dati in 9 file 12 secondi. Le mani non cambiano. Il job legge il testo usando la riga vuota come separatore, così Spark può dividere i file grandi tra più task.
 
+## Archiviazione (29 dicembre 2026)
+
+**Sorgente e destinazione dei dati configurabili.** Il dataset completo non entra nel disco interno. Motivi, misure e limiti in [archiviazione.md](../benchmark/archiviazione.md).
+
 ## Da decidere
 - Pausa che chiude una sessione: nelle prove 30 minuti. Va motivata, per esempio guardando la distribuzione delle pause.
 - Come trattare iPoker, che non ha tavoli né stack.
-- Limiti di CPU e tempo massimo della proposta: la prova pilota suggerisce 0,5 CPU per worker (vedi [fattibilita.md](../benchmark/fattibilita.md)).
+- Limiti di CPU e tempo massimo della proposta: le prove suggeriscono 0,5 CPU per worker e 55 minuti (vedi [fattibilita.md](../benchmark/fattibilita.md)).
