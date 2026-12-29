@@ -29,6 +29,6 @@ build/
 coverage/
 
 # Local settings, data and run output
-data/
-events/
+/data/
+/events/
 results/raw/

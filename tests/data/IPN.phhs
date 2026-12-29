@@ -1,0 +1,104 @@
+[1]
+variant = 'NT'
+ante_trimming_status = false
+antes = [0, 0, 0, 0, 0, 0]
+blinds_or_straddles = [5.00, 10.00, 0, 0, 0, 0]
+min_bet = 10.00
+starting_stacks = [inf, inf, inf, inf, inf, inf]
+actions = ['d dh p1 ????', 'd dh p2 ????', 'd dh p3 ????', 'd dh p4 ????', 'd dh p5 ????', 'd dh p6 ????', 'p3 f', 'p4 f', 'p5 f', 'p6 f', 'p1 f']
+venue = 'iPoker Network'
+time = 00:07:24
+day = 7
+month = 7
+year = 2009
+hand = 3427569556
+seats = [2, 3, 4, 5, 6, 1]
+table = 'HandHQ'
+players = ['M06X/EmU7VtWsNzufn65CQ', 'o+YXrM9DGYu+V5G0GGHV6A', 'dOLP2InDQah9Nv9m8EBA9Q', 'K71czjiGgKSKa1A1LlaQDg', 'GdDL3qsgEf5+Ercd0MSiBw', 'imU9BwzAwocvFzUyYGZlxQ']
+winnings = [0, 10, 0, 0, 0, 0]
+currency = 'USD'
+currency_symbol = '$'
+
+[2]
+variant = 'NT'
+ante_trimming_status = false
+antes = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+blinds_or_straddles = [5.00, 10.00, 0, 0, 0, 0, 0, 0, -10.00, 0]
+min_bet = 10.00
+starting_stacks = [inf, inf, inf, inf, inf, inf, inf, inf, inf, inf]
+actions = ['d dh p1 ????', 'd dh p2 ????', 'd dh p3 ????', 'd dh p4 ????', 'd dh p5 ????', 'd dh p6 ????', 'd dh p7 ????', 'd dh p8 ????', 'd dh p9 ????', 'd dh p10 ????', 'p3 f', 'p4 f', 'p5 f', 'p6 cc', 'p7 f', 'p8 f', 'p9 cc', 'p10 cbr 40', 'p1 f', 'p2 cbr 259.66', 'p6 f', 'p9 f', 'p10 f']
+venue = 'iPoker Network'
+time = 00:07:28
+day = 7
+month = 7
+year = 2009
+hand = 3427380776
+seats = [2, 3, 5, 6, 7, 8, 9, 10, 4, 1]
+table = 'HandHQ'
+players = ['oOGNd1Xu55igW4SvjBqJBw', 'GMOv2nPl6rwcpilFzlOayA', 'KnvD+QPvgnjwABgi8cW03g', 'STWu88GSuX6zGh0kX8sbUA', 'I4QYVu4WNHKJRuCvb/1Sgg', '6VLZfUnNgbUJTImdiAjOvg', 'O46f6C3Bx/QKLgnydePcjg', 'EIrqM5DiI5yDG2zSj3i/gw', 'dOLP2InDQah9Nv9m8EBA9Q', 'muuCdWs+LcNPW42BQLnK9Q']
+winnings = [0, 105, 0, 0, 0, 0, 0, 0, 0, 0]
+currency = 'USD'
+currency_symbol = '$'
+
+[3]
+variant = 'NT'
+ante_trimming_status = false
+antes = [0, 0, 0, 0, 0]
+blinds_or_straddles = [5.00, 10.00, 0, 0, 0]
+min_bet = 10.00
+starting_stacks = [inf, inf, 254.97, 254.97, inf]
+actions = ['d dh p1 ????', 'd dh p2 ????', 'd dh p3 JdJc', 'd dh p4 9cAs', 'd dh p5 ????', 'p3 cbr 35', 'p4 cbr 254.97', 'p5 f', 'p1 f', 'p2 f', 'p3 cc', 'p4 sm 9cAs', 'p3 sm JdJc', 'd db 2d2s8d', 'd db Ad', 'd db 6h']
+venue = 'iPoker Network'
+time = 00:08:51
+day = 7
+month = 7
+year = 2009
+hand = 3427569956
+seats = [2, 3, 4, 5, 1]
+table = 'HandHQ'
+players = ['o+YXrM9DGYu+V5G0GGHV6A', 'QSF6V9gCDr3sOk160h5aiA', 'ChiNOkNy0C9Zen77Z8Ma3A', 'LF6oqOas7LLJ1+Sq5r3gDQ', 'dOLP2InDQah9Nv9m8EBA9Q']
+winnings = [0, 0, 0, 521.94, 0]
+currency = 'USD'
+currency_symbol = '$'
+
+[4]
+variant = 'NT'
+ante_trimming_status = false
+antes = [0, 0]
+blinds_or_straddles = [5.00, 10.00]
+min_bet = 10.00
+starting_stacks = [inf, inf]
+actions = ['d dh p1 ????', 'd dh p2 ????', 'p2 cbr 30', 'p1 f']
+venue = 'iPoker Network'
+time = 00:08:53
+day = 7
+month = 7
+year = 2009
+hand = 3427574136
+seats = [2, 1]
+table = 'HandHQ'
+players = ['DfTsL2M+LAQI28w1odcumQ', '+deJvdhh1SY6gIA824vywg']
+winnings = [0, 20]
+currency = 'USD'
+currency_symbol = '$'
+
+[5]
+variant = 'NT'
+ante_trimming_status = false
+antes = [0, 0, 0, 0, 0, 5.00, 0, 0]
+blinds_or_straddles = [5.00, 10.00, 0, 0, 0, -10.00, 0, 0]
+min_bet = 10.00
+starting_stacks = [inf, inf, inf, inf, inf, inf, inf, inf]
+actions = ['d dh p1 ????', 'd dh p2 ????', 'd dh p3 ????', 'd dh p4 ????', 'd dh p5 ????', 'd dh p6 ????', 'd dh p7 ????', 'd dh p8 ????', 'p3 cc', 'p4 cbr 50', 'p5 f', 'p6 f', 'p7 f', 'p8 f', 'p1 f', 'p2 f', 'p3 cc', 'd db 3s5s8s', 'p3 cc', 'p4 cbr 90', 'p3 f']
+venue = 'iPoker Network'
+time = 00:25:28
+day = 7
+month = 7
+year = 2009
+hand = 3427447988
+seats = [2, 3, 5, 6, 7, 4, 8, 1]
+table = 'HandHQ'
+players = ['KnvD+QPvgnjwABgi8cW03g', 'dOLP2InDQah9Nv9m8EBA9Q', 'qveh5GWkdQlXiZPGHsliqQ', 'I4QYVu4WNHKJRuCvb/1Sgg', 'qoObhywnNR12+3ckCoiJeA', 'PMSzdQanx2OuzmzbdF+AmQ', 'O46f6C3Bx/QKLgnydePcjg', 'sGMxchFlLfIxIn6SN1GV6g']
+winnings = [0, 0, 0, 127, 0, 0, 0, 0]
+currency = 'USD'
+currency_symbol = '$'

@@ -1,0 +1,104 @@
+[1]
+variant = 'NT'
+ante_trimming_status = false
+antes = [0, 0]
+blinds_or_straddles = [5.00, 10.00]
+min_bet = 10.00
+starting_stacks = [2251.63, 4291.37]
+actions = ['d dh p1 ????', 'd dh p2 ????', 'p2 f']
+venue = 'Absolute Poker'
+time = 14:07:34
+day = 11
+month = 7
+year = 2009
+hand = 3053986274
+seats = [4, 6]
+table = 'WHITTIER'
+players = ['YRXyD5Gm275t27NjTtcPtQ', 'xewULD3qkDxz/zX7J3Iw5Q']
+winnings = [10, 0]
+currency_symbol = '$'
+time_zone_abbreviation = 'ET'
+
+[2]
+variant = 'NT'
+ante_trimming_status = false
+antes = [0, 0]
+blinds_or_straddles = [5.00, 10.00]
+min_bet = 10.00
+starting_stacks = [2041.63, 4499.87]
+actions = ['d dh p1 Ac5d', 'd dh p2 2dQd', 'p2 cbr 30', 'p1 cc', 'd db 9cQc4s', 'p1 cc', 'p2 cbr 30', 'p1 cc', 'd db 9h', 'p1 cc', 'p2 cc', 'd db 7s', 'p1 cbr 20', 'p2 cc', 'p1 sm Ac5d', 'p2 sm 2dQd']
+venue = 'Absolute Poker'
+time = 14:09:59
+day = 11
+month = 7
+year = 2009
+hand = 3053992994
+seats = [4, 6]
+table = 'WHITTIER'
+players = ['YRXyD5Gm275t27NjTtcPtQ', 'xewULD3qkDxz/zX7J3Iw5Q']
+winnings = [0, 159.25]
+currency_symbol = '$'
+time_zone_abbreviation = 'ET'
+
+[3]
+variant = 'NT'
+ante_trimming_status = false
+antes = [0, 0, 0]
+blinds_or_straddles = [10.00, 0, 0]
+min_bet = 10.00
+starting_stacks = [476, 738, 1995]
+actions = ['d dh p1 ????', 'd dh p2 ????', 'd dh p3 ????', 'p2 cbr 30', 'p3 f', 'p1 cbr 90', 'p2 f']
+venue = 'Absolute Poker'
+time = 15:43:15
+day = 11
+month = 7
+year = 2009
+hand = 3054260994
+seats = [2, 3, 5]
+table = 'PHARAOH DR'
+players = ['ttncKWaHPEAv9S8VmfX+Qg', 'CBt/tAETPantO0fB6ibj8A', '+38WdZ4L8J7gkKBgk8Y+aQ']
+winnings = [60, 0, 0]
+currency_symbol = '$'
+time_zone_abbreviation = 'ET'
+
+[4]
+variant = 'NT'
+ante_trimming_status = false
+antes = [0, 0, 0, 0, 0, 0]
+blinds_or_straddles = [5.00, 10.00, -10.00, 0, 0, 0]
+min_bet = 10.00
+starting_stacks = [491, 708, 400, 2000, 1302, 2000]
+actions = ['d dh p1 ????', 'd dh p2 ????', 'd dh p3 ????', 'd dh p4 ????', 'd dh p5 ????', 'd dh p6 ????', 'p3 cc', 'p4 f', 'p5 cbr 45', 'p6 f', 'p1 f', 'p2 cc', 'p3 f', 'd db Td2sAc', 'p2 cc', 'p5 cbr 70', 'p2 cc', 'd db Th', 'p2 cc', 'p5 cc', 'd db 4h', 'p2 cbr 165', 'p5 f']
+venue = 'Absolute Poker'
+time = 15:45:49
+day = 11
+month = 7
+year = 2009
+hand = 3054271284
+seats = [2, 3, 4, 5, 6, 1]
+table = 'PHARAOH DR'
+players = ['ttncKWaHPEAv9S8VmfX+Qg', 'CBt/tAETPantO0fB6ibj8A', '3gfZnMfFTDUztaFOhEPPRw', '+38WdZ4L8J7gkKBgk8Y+aQ', 'QE2Vn7Qn2j+IUR+rOKncTA', 'VP8zRGrfIIYKQrIN+czl+w']
+winnings = [0, 241.50, 0, 0, 0, 0]
+currency_symbol = '$'
+time_zone_abbreviation = 'ET'
+
+[5]
+variant = 'NT'
+ante_trimming_status = false
+antes = [2.50, 2.50, 2.50, 7.50, 2.50, 2.50]
+blinds_or_straddles = [5.00, 10.00, 0, -10.00, 0, 0]
+min_bet = 10.00
+starting_stacks = [2134.50, 2011.50, 2204, 1781, 1282.50, 5094.75]
+actions = ['d dh p1 ????', 'd dh p2 ????', 'd dh p3 ????', 'd dh p4 ????', 'd dh p5 ????', 'd dh p6 ????', 'p3 f', 'p4 cc', 'p5 cbr 50', 'p6 f', 'p1 f', 'p2 f', 'p4 cc', 'd db Qc4cKc', 'p4 cc', 'p5 cbr 90', 'p4 f']
+venue = 'Absolute Poker'
+time = 16:14:55
+day = 14
+month = 7
+year = 2009
+hand = 3064940410
+seats = [6, 1, 2, 3, 4, 5]
+table = 'MARINER DR'
+players = ['gOsVBKXNE2SWcyCH5T5sDg', 'jzhKcsjzeM8Zaw5lPEYSig', 'y/xXiv3wrsVNOi4N7qXbuQ', '8z33KASCGgAHVfxu6HD4UA', 'uTAZ8SSSb+9UY4iT33HAPg', 'ZvUzSVOOKZwfU5rLMFTUFg']
+winnings = [0, 0, 0, 0, 132, 0]
+currency_symbol = '$'
+time_zone_abbreviation = 'ET'
