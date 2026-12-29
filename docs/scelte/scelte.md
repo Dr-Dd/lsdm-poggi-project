@@ -1,0 +1,50 @@
+# Scelte e motivi
+
+Ogni voce: cosa abbiamo scelto, perché, cosa abbiamo scartato.
+
+## Dalla proposta (4 e 28 dicembre 2026)
+
+**Spark per i tre job.** Sono elaborazioni batch su tutto lo storico, con grandi raggruppamenti e join. MapReduce scriverebbe su disco a ogni passo; un database singolo non risponde alla richiesta di distribuzione del corso.
+
+**HDFS come archivio.** È il modulo Distributed Data Storage: blocchi, repliche, località. Un object store come MinIO sarebbe più attuale, ma perderebbe la località dei dati, che è parte di ciò che vogliamo mostrare.
+
+**Iceberg sopra Parquet.** Parquet dà lettura per colonne. Iceberg aggiunge commit atomici, snapshot e l'elenco dei file, che semplici cartelle non hanno.
+
+**Tre strati (raw, processed, curated).** Se cambia il parser si riparte dal grezzo; se cambia la definizione di sessione si riparte da `seats`, senza rileggere i file di testo.
+
+**`seats` ripete ora, tavolo e livello della mano.** Occupa un po' di più, ma le due analisi non devono fare il join con `hands`. Con Parquet le colonne ripetute si comprimono molto.
+
+**Dimensione ridotta = solo 100NL.** È l'unico modo semplice per avere tutti e sei i siti con una selezione per cartelle, quindi riproducibile e di dimensione nota. Una selezione per giorni taglierebbe le sessioni ai bordi; una casuale di mani romperebbe sessioni e coppie. Il limite è che un giocatore attivo su più livelli viene visto in parte: per questo gli indicatori si interpretano solo sul completo.
+
+**Tre worker da 2 CPU e 4 GB.** Tre è il minimo per confrontare replica 2 e 3. Le CPU totali (8 con il coordinatore) sono i thread del portatile.
+
+**Due confronti a nodo singolo.** A ha le risorse di un worker e mostra il limite del singolo nodo. B ha le risorse di tutti e tre e separa l'effetto della distribuzione da quello delle risorse in più. B può essere più veloce del cluster: è onesto dirlo prima.
+
+**Requisito di disponibilità.** Su una sola macchina fisica il vantaggio di velocità può essere modesto. Sopravvivere alla perdita di un worker è invece qualcosa che un nodo singolo non può fare in nessun caso.
+
+**Confronti a nodo singolo su disco locale, senza HDFS.** Un HDFS con un solo nodo aggiungerebbe lavoro inutile, e il corso chiede che il confronto non sia volutamente inefficiente.
+
+## Preparazione dell'ambiente (28 dicembre 2026)
+
+**Spark 4.1.4, non 4.2.** A lezione abbiamo usato la 4.2.0, ma Iceberg 1.12.0 ha un runtime solo fino a Spark 4.1.
+
+**Hadoop 3.5.0.** Gira con Java 17, lo stesso di Spark: basta una sola immagine.
+
+**Una sola immagine per tutti i nodi.** DataNode e worker Spark stanno nello stesso container, come su un vero nodo, così la località dei dati ha senso e il limite di memoria vale per il nodo intero.
+
+**Catalogo JDBC su PostgreSQL.** Vedi [catalogo.md](catalogo.md).
+
+**PostgreSQL senza password.** La porta non è esposta fuori dai container. Da non fare in un sistema vero.
+
+**`submit.sh` uguale per tutte le configurazioni.** Il codice dei job non cambia tra cluster e confronti: cambiano solo le variabili d'ambiente.
+
+**`pyarrow` e `pandas` nell'immagine.** Servono a `mapInArrow`, che passa i dati a Python per colonne. Nella prova ha ridotto il caricamento da 141 a 84 secondi.
+
+**Scaricare solo HandHQ.** 1,86 GB invece di 13,9.
+
+**File grezzi accorpati prima di HDFS.** 1.276 file piccoli hanno richiesto 155 secondi, gli stessi dati in 9 file 12 secondi. Le mani non cambiano. Il job legge il testo usando la riga vuota come separatore, così Spark può dividere i file grandi tra più task.
+
+## Da decidere
+- Pausa che chiude una sessione: nelle prove 30 minuti. Va motivata, per esempio guardando la distribuzione delle pause.
+- Come trattare iPoker, che non ha tavoli né stack.
+- Limiti di CPU e tempo massimo della proposta: la prova pilota suggerisce 0,5 CPU per worker (vedi [fattibilita.md](../benchmark/fattibilita.md)).
