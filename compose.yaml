@@ -1,0 +1,145 @@
+name: poker-fraud-lake
+
+x-node: &node
+  build: ./docker
+  image: poker-fraud-lake:dev
+
+x-worker: &worker
+  <<: *node
+  command: worker
+  cpus: ${WORKER_CPUS:-2}
+  mem_limit: ${WORKER_MEM:-4g}
+  memswap_limit: ${WORKER_MEM:-4g} # equal to mem_limit: no swap
+  environment:
+    WORKER_CORES: ${WORKER_CPUS:-2}
+    EXECUTOR_MEMORY: ${EXECUTOR_MEMORY:-2g}
+    HDFS_DATANODE_OPTS: -Xmx512m
+    SPARK_DAEMON_MEMORY: 512m
+  depends_on:
+    coordinator:
+      condition: service_healthy
+
+x-baseline: &baseline
+  <<: *node
+  command: baseline
+  depends_on:
+    catalog:
+      condition: service_healthy
+
+services:
+  # ---------------------------------------------------------------- cluster
+  coordinator:
+    <<: *node
+    hostname: coordinator
+    command: coordinator
+    cpus: ${COORDINATOR_CPUS:-1.75}
+    mem_limit: ${COORDINATOR_MEM:-3584m}
+    memswap_limit: ${COORDINATOR_MEM:-3584m}
+    environment:
+      SPARK_MASTER: spark://coordinator:7077
+      DRIVER_MEMORY: ${DRIVER_MEMORY:-1536m}
+      EXECUTOR_MEMORY: ${EXECUTOR_MEMORY:-2g}
+      CATALOG_URI: jdbc:postgresql://catalog:5432/iceberg
+      WAREHOUSE: hdfs://coordinator:9000/lake
+      HDFS_NAMENODE_OPTS: -Xmx512m
+      SPARK_DAEMON_MEMORY: 512m
+    ports:
+      - "127.0.0.1:9870:9870" # HDFS
+      - "127.0.0.1:8088:8080" # Spark master
+      - "127.0.0.1:4040:4040" # running job
+    volumes:
+      - namenode:/hdfs/name
+      - ./jobs:/opt/jobs:ro
+      - ./events:/events
+      - ${DATA_DIR:-../data}:/data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9870/ >/dev/null && curl -sf http://localhost:8080/ >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      catalog:
+        condition: service_healthy
+
+  worker-1:
+    <<: *worker
+    hostname: worker-1
+    volumes: ["datanode-1:/hdfs/data", "scratch-1:/scratch", "./jobs:/opt/jobs:ro"]
+
+  worker-2:
+    <<: *worker
+    hostname: worker-2
+    volumes: ["datanode-2:/hdfs/data", "scratch-2:/scratch", "./jobs:/opt/jobs:ro"]
+
+  worker-3:
+    <<: *worker
+    hostname: worker-3
+    volumes: ["datanode-3:/hdfs/data", "scratch-3:/scratch", "./jobs:/opt/jobs:ro"]
+
+  catalog:
+    image: postgres:17.12-alpine
+    cpus: 0.25
+    mem_limit: 512m
+    memswap_limit: 512m
+    environment:
+      POSTGRES_USER: iceberg
+      POSTGRES_DB: iceberg
+      # No password: the port is reachable only from the other containers
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - catalog:/var/lib/postgresql/data
+      - ./docker/init-catalog.sql:/docker-entrypoint-initdb.d/init-catalog.sql:ro
+    healthcheck:
+      # Over TCP, because the first start briefly runs a socket-only server
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U iceberg"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # --------------------------------------------------- single-node baselines
+  # Started only by name: docker compose up -d baseline-a
+  baseline-a: # resources of one worker node
+    <<: *baseline
+    profiles: [baseline]
+    cpus: 2
+    mem_limit: 4g
+    memswap_limit: 4g
+    environment:
+      SPARK_MASTER: local[2]
+      DRIVER_MEMORY: 2560m
+      CATALOG_URI: jdbc:postgresql://catalog:5432/baseline_a
+      WAREHOUSE: file:///lake
+    volumes:
+      - baseline-a:/lake
+      - ./jobs:/opt/jobs:ro
+      - ./events:/events
+      - ${DATA_DIR:-../data}:/data:ro
+
+  baseline-b: # resources of the three worker nodes together
+    <<: *baseline
+    profiles: [baseline]
+    cpus: 6
+    mem_limit: 12g
+    memswap_limit: 12g
+    environment:
+      SPARK_MASTER: local[6]
+      DRIVER_MEMORY: 8g
+      CATALOG_URI: jdbc:postgresql://catalog:5432/baseline_b
+      WAREHOUSE: file:///lake
+    volumes:
+      - baseline-b:/lake
+      - ./jobs:/opt/jobs:ro
+      - ./events:/events
+      - ${DATA_DIR:-../data}:/data:ro
+
+volumes:
+  namenode:
+  datanode-1:
+  datanode-2:
+  datanode-3:
+  scratch-1:
+  scratch-2:
+  scratch-3:
+  catalog:
+  baseline-a:
+  baseline-b:
