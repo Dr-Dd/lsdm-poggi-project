@@ -1,6 +1,6 @@
 # Indicatori di frode
 
-Le formule scelte il 1 gennaio 2027 per i job di analisi. Nessuna è ancora implementata: ci sono solo le colonne di `seats` che servono a calcolarle.
+Le formule scelte il 1 gennaio 2027 per i job di analisi. Le prime tre sono calcolate da `jobs/collusion.py`; la 4 e la 5 non sono ancora implementate.
 
 Sono punteggi per ordinare i casi da guardare, non prove né probabilità. Non avendo etichette, la loro qualità si può misurare solo con le frodi artificiali.
 
@@ -21,9 +21,9 @@ Tutti gli importi sono in big blind, per confrontare livelli diversi:
 | 4 | Seduta simile a un bot | media di `max(0, (x - mediana) / (1,4826 * MAD))` sugli attributi | GLI-19 v3.0, A.8.1 c |
 | 5 | Vincite improbabili | `z = sqrt(n) * media(net) / dev_std(net)` | Caso Ultimate Bet (Kahnawake 2009); RTS 11A: "unusual gameplay statistics" |
 
-**1. Incontri.** Si somma su ogni combinazione di sito, livello, giorno e ora. `t` sono i tavoli usati dal giocatore, `T` quelli attivi, `O` i tavoli in comune. Si contano i tavoli e non le mani perché una sola seduta insieme produce centinaia di mani in comune, che non sono incontri indipendenti. iPoker è escluso: non ha il tavolo.
+**1. Incontri.** Si somma su ogni combinazione di sito, livello, giorno e ora. `t` sono i tavoli usati dal giocatore, `T` quelli attivi, `O` i tavoli in comune, cioè quelli dove i due hanno giocato almeno una mano insieme. Si contano i tavoli e non le mani perché una sola seduta insieme produce centinaia di mani in comune, che non sono incontri indipendenti. iPoker è escluso: non ha il tavolo.
 
-**2. Passaggio di fiches.** In ogni mano `F(i->j) = guadagno_j * perdita_i / somma delle perdite`: il guadagno di chi vince si divide tra chi perde, in proporzione, e il rake resta fuori. Anche un giocatore forte contro uno debole ha un punteggio alto, quindi va letto insieme al primo.
+**2. Passaggio di fiches.** In ogni mano `F(i->j) = guadagno_j * perdita_i / somma delle perdite`: il guadagno di chi vince si divide tra chi perde, in proporzione, e il rake resta fuori. Anche un giocatore forte contro uno debole ha un punteggio alto, quindi va letto insieme al primo. Se i due non si sono mai scambiati fiches il punteggio è nullo.
 
 **3. Guadagno comune.** `w` è il `net` medio del giocatore nelle mani senza l'altro. Il passaggio di soldi dentro la coppia si annulla nella somma: resta ciò che la coppia toglie agli altri. Non è il punteggio dell'articolo, che richiede di stimare il valore di ogni stato del gioco.
 
