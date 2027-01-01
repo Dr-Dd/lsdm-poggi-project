@@ -58,6 +58,14 @@ Ogni voce: cosa abbiamo scelto, perché, cosa abbiamo scartato.
 
 **`invested` nullo se i conti non tornano.** Scartare la mano toglierebbe incontri validi; tenere un importo sbagliato falserebbe i profitti.
 
+## Job della collusione (1 gennaio 2027)
+
+**Un tavolo è in comune solo se i due hanno giocato almeno una mano insieme.** Le fonti parlano di chi condivide il tavolo (RTS 11A) o gioca insieme (Mazrooei et al. 2013): due giocatori mai presenti nello stesso momento non possono accordarsi lì. Scartato: stesso tavolo nella stessa ora. Il costo è che l'atteso conta anche chi si alza prima che l'altro arrivi, quindi i punteggi sono un po' bassi: una coppia che si incontra per caso sta poco sotto lo zero.
+
+**Punteggio del passaggio di fiches nullo se i due non si sono mai scambiati fiches.** La formula dà 0/0. Uno zero direbbe che gli scambi si compensano, che è un altro caso, e nasconderebbe coppie che forse evitano di affrontarsi. Chi combina i punteggi deve gestire il valore nullo.
+
+**Self-join dentro partizioni per sito, giorno, ora e tavolo.** Ogni mano sta in una sola partizione, quindi le righe di coppie (95 milioni nel ridotto) si sommano sul posto e tra i nodi passano solo i totali parziali. Partizionare per mano sposterebbe molte più righe. Richiede `spark.sql.requireAllClusterKeysForCoPartition=false`, impostato dal job. Su iPoker, senza tavolo, le mani di un'ora finiscono tutte nella stessa partizione.
+
 ## Sessioni e analisi sui singoli giocatori (1 gennaio 2027)
 
 **Una pausa di oltre 30 minuti chiude la sessione.** È il tempo dopo il quale GLI-19 chiede di autenticarsi di nuovo (v3.0, 2.5.4; v4.0, 3.3.4). È un argomento del job: resta da confrontare con la distribuzione delle pause nei dati.
