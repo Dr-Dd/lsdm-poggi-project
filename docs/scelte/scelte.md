@@ -58,7 +58,24 @@ Ogni voce: cosa abbiamo scelto, perché, cosa abbiamo scartato.
 
 **`invested` nullo se i conti non tornano.** Scartare la mano toglierebbe incontri validi; tenere un importo sbagliato falserebbe i profitti.
 
+## Sessioni e analisi sui singoli giocatori (1 gennaio 2027)
+
+**Una pausa di oltre 30 minuti chiude la sessione.** È il tempo dopo il quale GLI-19 chiede di autenticarsi di nuovo (v3.0, 2.5.4; v4.0, 3.3.4). È un argomento del job: resta da confrontare con la distribuzione delle pause nei dati.
+
+**Tavoli contemporanei contati in finestre di 5 minuti, in media.** Contare i tavoli di tutta la seduta gonfia il numero per chi cambia tavolo. Una mano dura al massimo un paio di minuti, quindi un tavolo in uso compare in ogni finestra. Scartati: il massimo tra le finestre, che sale a 2 con un solo cambio; la sovrapposizione tra prima e ultima mano di ogni tavolo, sbagliata se il giocatore torna a un tavolo.
+
+**Una seduta su più livelli resta intera.** Si confronta con quelle del livello con più mani. Dividerla accorcerebbe proprio le sedute lunghe che cerchiamo.
+
+**Se il MAD è 0 si usa la media degli scarti assoluti.** Succede quando più di metà delle sedute ha lo stesso valore, per esempio un tavolo solo. Togliere l'attributo ignorerebbe il multi-tabling proprio dove è raro. Il costo è una misura meno robusta ai valori estremi.
+
+**Regolarità solo con almeno 5 blocchi da 100 mani.** Nella simulazione di un gioco casuale con 2 blocchi, il 6,5% delle sedute sembra quasi perfettamente costante. Il costo è che poche sedute arrivano a 500 mani; per le altre il punteggio è la media degli attributi rimasti, come su iPoker senza i tavoli.
+
+**Sedute sotto le 100 mani fuori da mediane e classifica.** Due mani a pochi secondi danno oltre mille mani all'ora, e le molte sedute brevi abbasserebbero la durata mediana. Restano in `curated.sessions`.
+
+**Formula 4 invariata, anche se la regolarità pesa poco.** Usare il logaritmo di `R` o un peso maggiore sarebbe una scelta arbitraria, senza etichette per verificarla. Il punteggio di ogni attributo è salvato accanto al totale, quindi si può ordinare anche solo per regolarità.
+
+**Valori nulli dove le formule non sono definite.** `R` se il VPIP è 0 o 1, `z` se la deviazione standard è 0.
+
 ## Da decidere
-- Pausa che chiude una sessione: nelle prove 30 minuti. Va motivata, per esempio guardando la distribuzione delle pause.
 - Come trattare iPoker, che non ha tavoli né stack.
 - Limiti di CPU e tempo massimo della proposta: le prove suggeriscono 0,5 CPU per worker e 55 minuti (vedi [fattibilita.md](../benchmark/fattibilita.md)).
