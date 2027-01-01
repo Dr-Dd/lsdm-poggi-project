@@ -48,6 +48,16 @@ Ogni voce: cosa abbiamo scelto, perché, cosa abbiamo scartato.
 
 **Sorgente e destinazione dei dati configurabili.** Il dataset completo non entra nel disco interno. Motivi, misure e limiti in [archiviazione.md](../benchmark/archiviazione.md).
 
+## Indicatori di frode (1 gennaio 2027)
+
+**Cinque formule.** Incontri, passaggio di fiches, guadagno comune, sedute anomale e vincite improbabili, ispirate ai documenti in `dominio/fonti`. Definizioni e limiti in [indicatori.md](../dominio/indicatori.md). Le vincite improbabili non erano nella proposta: costano un solo raggruppamento. Scartati per ora soft play e best-hand play, che richiedono l'ordine delle azioni tra due giocatori e le carte coperte.
+
+**Incontri contati in tavoli, non in mani.** Una seduta insieme produce centinaia di mani in comune, che farebbero sembrare sospetta ogni coppia che si siede una volta allo stesso tavolo. Il costo è escludere iPoker, che non ha il tavolo.
+
+**`invested` e `vpip` calcolati dal parser.** `winnings` non è il profitto e `calls` conta anche chi passa. Calcolarli al caricamento evita di conservare le azioni in `seats`; il costo è un caricamento più lento.
+
+**`invested` nullo se i conti non tornano.** Scartare la mano toglierebbe incontri validi; tenere un importo sbagliato falserebbe i profitti.
+
 ## Da decidere
 - Pausa che chiude una sessione: nelle prove 30 minuti. Va motivata, per esempio guardando la distribuzione delle pause.
 - Come trattare iPoker, che non ha tavoli né stack.

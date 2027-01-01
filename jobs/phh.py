@@ -16,6 +16,7 @@ import re
 from datetime import date, time
 from functools import lru_cache
 from itertools import chain, repeat
+from math import inf
 from typing import NamedTuple
 
 # Spark types of the columns. `played_at` holds microseconds since 1970-01-01 in
@@ -29,11 +30,14 @@ HANDS_SCHEMA = (
 # `position` is the N of the player pN in the file, the order of play after the
 # flop: the last one has the button. With more than two players 1 is normally the
 # small blind and 2 the big blind. With two, 1 is the big blind.
-# `winnings` is what the player collected from the pot, not the profit.
+# `winnings` is what the player collected from the pot and `invested` what they paid
+# into it, antes included: the profit is the difference. `invested` is null in the
+# hands where the two do not add up. `vpip` tells whether the player put money in by
+# choice before the flop: blinds and checks do not count.
 SEATS_SCHEMA = (
     "site string, hand_id string, played_at timestamp_ntz, table_name string, big_blind double, "
     "player_id string, seat int, position int, starting_stack double, winnings double, "
-    "raises int, calls int, folds int, hole_cards string"
+    "invested double, vpip boolean, raises int, calls int, folds int, hole_cards string"
 )
 
 SITES = {
@@ -79,6 +83,11 @@ players = (.*)
 HEADER = re.compile(r"^\[\d+\]\s*$", re.MULTILINE)
 HOLE_CARDS = re.compile(r"'d dh p\d+ ([^']*)'")
 BOARD_CARDS = re.compile(r"'d db ([^']*)'")
+# A raise (player, amount), a call or check (player, ""), or new cards on the board ("", "").
+BETS = re.compile(r"'(?:p(\d+) c(?:br ([^' ]+)|c)|d db )")
+
+ROUNDING = 0.01  # by how much the winnings may exceed the pot
+MAX_RAKE = 0.1  # share of the pot; above it, the hand was not understood
 
 MAX_PLAYERS = 10
 POSITIONS = [range(1, n + 1) for n in range(MAX_PLAYERS + 1)]
@@ -130,7 +139,13 @@ def _columns(rows):
     counts = [p.count(",") + 1 for p in players]
     if max(counts, default=0) > MAX_PLAYERS:
         raise ValueError("too many players")
-    for name, values in ("stacks", stacks), ("seats", seat_numbers), ("winnings", winnings):
+    for name, values in (
+        ("stacks", stacks),
+        ("seats", seat_numbers),
+        ("winnings", winnings),
+        ("blinds", blinds),
+        ("antes", antes),
+    ):
         if [v.count(",") + 1 for v in values] != counts:
             raise ValueError(f"{name} and players differ in number")
     if [a.count("'d dh ") for a in actions] != counts:
@@ -168,6 +183,16 @@ def _columns(rows):
         calls += map(count, CALL[n])
         folds += map(count, FOLD[n])
 
+    all_stacks, all_winnings = list(map(float, _items(stacks))), list(map(float, _items(winnings)))
+    invested, vpip = [], []
+    start = 0
+    for a, n, blind, ante in zip(actions, counts, blinds, antes):
+        end = start + n
+        paid, by_choice = _invested(a, _numbers(blind), _numbers(ante), all_stacks[start:end], all_winnings[start:end])
+        invested += paid
+        vpip += by_choice
+        start = end
+
     def per_seat(values):
         return list(chain.from_iterable(map(repeat, values, counts)))
 
@@ -180,8 +205,10 @@ def _columns(rows):
         "player_id": [p[1:-1] for p in _items(players)],
         "seat": list(map(int, _items(seat_numbers))),
         "position": list(chain.from_iterable([POSITIONS[n] for n in counts])),
-        "starting_stack": [None if s == "inf" else float(s) for s in _items(stacks)],
-        "winnings": list(map(float, _items(winnings))),
+        "starting_stack": [None if s == inf else s for s in all_stacks],
+        "winnings": all_winnings,
+        "invested": invested,
+        "vpip": vpip,
         "raises": raises,
         "calls": calls,
         "folds": folds,
@@ -190,6 +217,44 @@ def _columns(rows):
     if len({len(column) for column in seats.values()}) != 1:
         raise ValueError("incomplete seats")
     return hands, seats
+
+
+def _invested(actions, blinds, antes, stacks, winnings):
+    """What each player of a hand paid into the pot, and whether by choice before the flop."""
+    n = len(stacks)
+    bets = [abs(b) for b in blinds]  # of the current round; a negative blind was paid out of turn
+    if n == 2:
+        bets.sort(reverse=True)  # some files write the two blinds in the wrong order
+    left = [s - a for s, a in zip(stacks, antes)]  # at the start of the round
+    totals = [0.0] * n  # of the previous rounds
+    vpip = [False] * n
+    highest = max(bets)
+    before_flop = True
+    for player, amount in BETS.findall(actions):
+        if not player:
+            totals = [t + b for t, b in zip(totals, bets)]
+            left = [s - b for s, b in zip(left, bets)]
+            bets = [0.0] * n
+            highest = 0.0
+            before_flop = False
+            continue
+        i = int(player) - 1
+        if not 0 <= i < n:
+            raise ValueError(f"action of unknown player p{player}")
+        bet = float(amount) if amount else min(highest, left[i])
+        if bet > bets[i]:
+            bets[i] = bet
+            highest = max(highest, bet)
+            if before_flop:
+                vpip[i] = True
+
+    totals = [t + b for t, b in zip(totals, bets)]
+    called = sorted(totals)[-2] if n > 1 else 0.0  # nobody matched more than this
+    invested = [round(min(t, called) + a, 2) for t, a in zip(totals, antes)]
+    pot = sum(invested)
+    if not -ROUNDING <= round(pot - sum(winnings), 4) <= MAX_RAKE * pot:
+        return [None] * n, vpip
+    return invested, vpip
 
 
 def _items(lists):
@@ -214,6 +279,11 @@ def _table(value):
 @lru_cache(maxsize=1024)
 def _number(value):
     return float(value)
+
+
+@lru_cache(maxsize=1024)
+def _numbers(values):
+    return tuple(map(float, values[1:-1].split(", ")))
 
 
 @lru_cache(maxsize=1024)

@@ -29,7 +29,7 @@ Due o più giocatori si accordano contro gli altri: si passano informazioni sull
 - **Primo segnale, quello della proposta:** la coppia si trova allo stesso tavolo molto più spesso del previsto.
 - **Limite:** chi gioca molto, allo stesso livello e negli stessi orari si incontra spesso per forza. Il numero atteso deve tenere conto di sito, livello e fascia oraria, altrimenti la classifica elenca solo i giocatori più attivi.
 - **Segnali aggiuntivi ricavabili dai dati:** quanto spesso i due si affrontano davvero rispetto a quanto sono seduti insieme, e in che direzione passano i soldi tra loro.
-- **Come si stima l'atteso, versione semplice:** per ogni sito, livello e ora, se `h_A` e `h_B` sono le mani giocate da A e B e `H` le mani totali, l'atteso è la somma di `h_A * h_B / H`. Si confronta poi con le mani in comune osservate.
+- **Come si stima l'atteso, versione semplice:** per ogni sito, livello, giorno e ora, se `t_A` e `t_B` sono i tavoli usati da A e B e `T` i tavoli attivi, l'atteso è la somma di `t_A * t_B / T`. Si confronta poi con i tavoli in comune osservati. Si contano i tavoli e non le mani, perché le mani della stessa seduta non sono incontri indipendenti. Tutte le formule sono in [indicatori.md](indicatori.md).
 
 ## Niente etichette
 Non sappiamo chi abbia barato davvero, quindi non si possono calcolare precisione e richiamo. Le frodi artificiali (estensione facoltativa) sono l'unico modo per misurare la qualità: è il primo extra da fare.

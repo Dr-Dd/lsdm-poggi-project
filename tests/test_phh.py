@@ -35,6 +35,40 @@ def wall_clock(microseconds):
     return datetime(1970, 1, 1) + timedelta(microseconds=microseconds)
 
 
+def slow_invested(h):
+    """What each player paid in, and whether by choice before the flop, one action at a time."""
+    n = len(h["players"])
+    blinds = [abs(b) for b in h["blinds_or_straddles"]]
+    if n == 2:
+        blinds = [max(blinds), min(blinds)]
+    rounds = [dict(enumerate(blinds, 1))]  # the bets of each player, round by round
+    vpip = set()
+    for who, what, *rest in (a.split() for a in h["actions"]):
+        if (who, what) == ("d", "db"):
+            rounds.append(dict.fromkeys(range(1, n + 1), 0))
+        if what not in ("cbr", "cc"):
+            continue
+        p, bets = int(who[1:]), rounds[-1]
+        if what == "cbr":
+            bet = float(rest[0])
+        else:
+            bet = max(bets.values())
+            stack = h["starting_stacks"][p - 1]
+            if stack is not None:
+                bet = min(bet, stack - h["antes"][p - 1] - sum(r[p] for r in rounds[:-1]))
+        if bet > bets[p]:
+            bets[p] = bet
+            if len(rounds) == 1:
+                vpip.add(p)
+    totals = [sum(r[p] for r in rounds) for p in range(1, n + 1)]
+    called = sorted(totals)[-2]
+    invested = [round(min(t, called) + ante, 2) for t, ante in zip(totals, h["antes"])]
+    rake = sum(invested) - sum(h["winnings"])
+    if not -0.01 <= round(rake, 4) <= 0.1 * sum(invested):
+        invested = [None] * n
+    return invested, [p in vpip for p in range(1, n + 1)]
+
+
 def slow_parse(text, site):
     """The same result as phh.parse, as rows, obtained in the most literal way."""
     hands, seats = [], []
@@ -76,6 +110,7 @@ def slow_parse(text, site):
                 "showdown": any(a[1] == "sm" for a in actions),
             }
         )
+        invested, vpip = slow_invested(h)
         for i in range(n):
             mine = [a[1] for a in actions if a[0] == f"p{i + 1}"]
             seats.append(
@@ -86,6 +121,8 @@ def slow_parse(text, site):
                     "position": i + 1,
                     "starting_stack": h["starting_stacks"][i],
                     "winnings": h["winnings"][i],
+                    "invested": invested[i],
+                    "vpip": vpip[i],
                     "raises": mine.count("cbr"),
                     "calls": mine.count("cc"),
                     "folds": mine.count("f"),
@@ -162,6 +199,8 @@ class ParserTest(unittest.TestCase):
                 "position": 4,
                 "starting_stack": 254.97,
                 "winnings": 521.94,
+                "invested": 254.97,
+                "vpip": True,
                 "raises": 1,
                 "calls": 0,
                 "folds": 0,
