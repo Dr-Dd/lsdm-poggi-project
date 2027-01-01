@@ -1,0 +1,24 @@
+# Settings of the tools run by the project check. This is not an installable package.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["jobs"]
+# The repo is mounted read-only during the check, so there is nowhere to write a cache.
+addopts = "-ra --strict-markers -p no:cacheprovider"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["jobs", "scripts", "tests"]
+# docs/ holds a throwaway prototype, docs/benchmark/prova-pilota.py
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["B905"] # strict= in every zip()
+
+[tool.pyright]
+include = ["jobs", "scripts", "tests"]
+extraPaths = ["jobs"]
+pythonVersion = "3.10"
+typeCheckingMode = "standard"

@@ -109,9 +109,23 @@ Without options, the script shows the current choice and checks that Docker sees
 
 Each storage folder is a separate lake with its own catalog. Storage on a Windows folder is slower than Docker volumes, so never compare times measured in different places.
 
+## Check
+
+The tests, type check, lint and format check run in a dev image with the same Spark, Java and Python as the cluster. Their settings are in `pyproject.toml`, their versions in `requirements-dev.txt`.
+
+```
+docker build -t poker-fraud-lake:check -f docker/dev/Dockerfile .
+docker run --rm -v "${PWD}:/repo:ro" poker-fraud-lake:check pytest
+docker run --rm -v "${PWD}:/repo:ro" poker-fraud-lake:check pyright
+docker run --rm -v "${PWD}:/repo:ro" poker-fraud-lake:check ruff check --no-cache
+docker run --rm -v "${PWD}:/repo:ro" poker-fraud-lake:check ruff format --check --no-cache
+```
+
+One test reads whole files of the dataset, and is skipped if they are not mounted: add `-v <dataset folder>:/data:ro` to run it.
+
 ## Folders
 
-- `docker/`: image of the nodes, HDFS and Spark settings
+- `docker/`: image of the nodes, HDFS and Spark settings; `docker/dev/` is the image of the check
 - `jobs/`: Spark jobs
 - `scripts/`: download and preparation of the dataset
 - `experiments/`: plan and results of the measurements

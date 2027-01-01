@@ -54,7 +54,7 @@ def slow_parse(text, site):
         n, bb = len(h["players"]), h["min_bet"]
         actions = [a.split() for a in h["actions"]]
         dealt = {a[2]: a[3] for a in actions if a[:2] == ["d", "dh"]}
-        played_at = datetime(h["year"], h["month"], h["day"], *map(int, h["time"].split(":")))
+        played_at = datetime(h["year"], h["month"], h["day"], *map(int, h["time"].split(":")))  # pyright: ignore[reportArgumentType]
         if site == "PTY":
             played_at += timedelta(hours=UTC_OFFSETS["EDT"] - UTC_OFFSETS[h["time_zone_abbreviation"]])
         common = {

@@ -67,7 +67,11 @@ def handhq_blocks():
     """Yields (number, start, packed size, filter, [(name, size, crc), ...])."""
     archive = py7zr.SevenZipFile(io.BufferedReader(Remote(), CHUNK))
     streams = archive.header.main_streams
+    if not (streams and streams.packinfo and streams.unpackinfo and streams.substreamsinfo):
+        raise ValueError("the archive has no index of its blocks")
     info = streams.substreamsinfo
+    if info.num_unpackstreams_folders is None or info.unpacksizes is None:
+        raise ValueError("the archive has no index of its files")
     names = [f.filename for f in archive.files if not f.is_directory and not f.emptystream]
     start, first = 32 + streams.packinfo.packpos, 0
     for number, folder in enumerate(streams.unpackinfo.folders):

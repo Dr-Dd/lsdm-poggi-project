@@ -140,8 +140,7 @@ def _columns(rows):
     hand_id = [i.strip("'") for i in ids]
     time_zone = [z[1:-1] or None for z in zones]
     played_at = [
-        _day(y, m, d) + _time(t) - _ahead(s, z)
-        for y, m, d, t, s, z in zip(years, months, days, times, site, time_zone)
+        _day(y, m, d) + _time(t) - _ahead(s, z) for y, m, d, t, s, z in zip(years, months, days, times, site, time_zone)
     ]
     table = [_table(t) for t in tables]
     big_blind = [_number(b) for b in min_bets]

@@ -3,7 +3,8 @@
 Writes a small invented table twice, then reads both versions back.
 """
 
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
 
 TABLE = "lake.smoke.processed.seats"
 ROWS = 200_000
@@ -33,7 +34,7 @@ def main():
     now = spark.table(TABLE).count()
     before = spark.sql(f"SELECT * FROM {TABLE} VERSION AS OF {snapshots[1]}").count()
     players = spark.table(TABLE).groupBy("player").count().count()
-    location = spark.sql(f"SELECT file_path FROM {TABLE}.files LIMIT 1").first()[0]
+    location = spark.sql(f"SELECT file_path FROM {TABLE}.files LIMIT 1").collect()[0][0]
 
     assert (now, before, players) == (2 * ROWS, ROWS, 997), (now, before, players)
     print(f"OK: {now} rows now, {before} in the previous snapshot, {players} players")

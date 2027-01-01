@@ -27,7 +27,7 @@ def main():
         out_dir.mkdir(parents=True)
         out, size, part = None, TARGET, 0
         for path in sorted(folder.rglob("*.phhs")):
-            if size >= TARGET:
+            if out is None or size >= TARGET:
                 if out:
                     out.close()
                 out = (out_dir / f"part-{part:03d}.phhs").open("wb")

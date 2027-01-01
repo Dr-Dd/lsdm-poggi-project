@@ -1,0 +1,4 @@
+# For the dev image (docker/dev), which only needs the pinned tools: the repo is mounted at run time.
+# The cluster image has its own build context, docker/.
+*
+!requirements-dev.txt

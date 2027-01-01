@@ -1,0 +1,8 @@
+pytest==9.2.0
+pyright==1.1.414
+ruff==0.17.8
+# The versions of docker/Dockerfile
+pyarrow==25.0.1
+pandas==2.3.3
+# Imported by scripts/fetch_handhq.py
+py7zr==1.1.5
